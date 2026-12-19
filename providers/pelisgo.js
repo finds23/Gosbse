@@ -14,7 +14,10 @@ var TMDB_API_KEY = "56db0ec297530920213e1503706b81ff";
 var UA = "Mozilla/5.0 (Linux; Android 13; moto g82 5G) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Mobile Safari/537.36";
 
 var _nativeFetch = fetch;
+var HAS_TIMERS = typeof setTimeout === "function" && typeof clearTimeout === "function";
 function withTimeout(promise, ms, label) {
+  // Nuvio no tiene setTimeout: sin temporizador, la promesa pasa sin limite de tiempo
+  if (!HAS_TIMERS) return Promise.resolve(promise);
   return new Promise(function (resolve, reject) {
     var t = setTimeout(function () { reject(new Error("tiempo agotado (" + label + ")")); }, ms);
     Promise.resolve(promise).then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
@@ -28,7 +31,7 @@ var ENABLED_SOURCES = {
   Voe: true,   // puede dar 403 desde Render; fuera del addon funciona
   Okru: true   // solo reproduce si el video existe en ok.ru
 };
-var VERSION = "1.3.3";
+var VERSION = "1.3.4";
 var PROBE_QUALITY = false; // false = no leer la lista HLS para medir la calidad (mas rapido; usa solo el nombre de calidad de Okru)
 var PROBE_MS = 0;
 var TIMING = false; // anade una entrada con los tiempos de cada paso (poner en false cuando ya no haga falta)
@@ -312,7 +315,7 @@ function hedged(makeReq, delay) {
         function (e) { fails++; if (!done && fails >= total) { done = true; reject(e); } });
     }
     go();
-    setTimeout(function () { if (!done) { total = 2; go(); } }, delay);
+    if (HAS_TIMERS) setTimeout(function () { if (!done) { total = 2; go(); } }, delay);
   });
 }
 // Si la pagina muestra un anio, debe coincidir (±1) con el de TMDB; si no lo muestra, se acepta
