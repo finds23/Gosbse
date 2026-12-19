@@ -1,12 +1,12 @@
 {
   "name": "PGO",
-  "version": "1.5",
+  "version": "1.6",
   "scrapers": [
     {
       "id": "PGO",
       "name": "PGO",
       "description": "S)",
-      "version": "1.5",
+      "version": "1.6",
       "filename": "providers/pelisgo.js",
       "supportedTypes": ["movie", "tv"],
       "enabled": true
